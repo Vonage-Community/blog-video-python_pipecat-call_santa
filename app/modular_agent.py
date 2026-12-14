@@ -166,6 +166,7 @@ class VonageAgent:
         self._joined = False
         self._failure_reported = False
         self._said_farewell = False
+        self._farewell_kind = ""
         self._ended = False
 
     def build_pipeline(self, transport: VonageVideoConnectorTransport) -> PipelineWorker:
@@ -222,8 +223,9 @@ class VonageAgent:
         await runner.add_workers(worker)
         await runner.run()
 
-        if self._said_farewell:
-            # The farewell played and the pipeline ended itself. Tell the server why.
+        if self._said_farewell and self._farewell_kind == "farewell":
+            # The quiet-child farewell played and the pipeline ended itself. Tell the
+            # server why. (For "goodbye" and "time_up" the server already knows.)
             self._events.idle_timeout()
         # Safety net: never end silently without having joined.
         elif not self._joined and not self._stop_requested:
@@ -650,6 +652,7 @@ class ModularAgent(VonageAgent):
         if self._said_farewell or self._worker is None:
             return
         self._said_farewell = True
+        self._farewell_kind = kind
         logger.info(f"Saying goodbye ({kind})")
         text = persona.LANGUAGES[self._settings.deepgram_language]
         line = {"farewell": text.farewell, "time_up": text.time_up, "goodbye": text.goodbye}

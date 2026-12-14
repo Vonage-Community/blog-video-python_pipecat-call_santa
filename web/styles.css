@@ -1476,3 +1476,24 @@ footer p {
     height: 40px;
   }
 }
+
+/* Phones: less padding inside the card, so four backgrounds fit in one row
+   (4 x 66 px + gaps), and the camera hint goes on its own line. */
+@media (max-width: 480px) {
+  .page {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .invitation {
+    padding: 24px 14px 20px;
+  }
+
+  .bg-picker button {
+    width: 66px;
+  }
+
+  .checkbox small {
+    display: block;
+  }
+}
