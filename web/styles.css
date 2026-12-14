@@ -1,0 +1,1478 @@
+/* Call Santa. The base layout below came from the da Vinci sample; the Santa theme at
+   the end of this file overrides its look: a snowy night, candy-cane red, and
+   pine green. */
+
+:root {
+  color-scheme: dark;
+  --wall: #2a1a12;
+  --wall-light: #4a2c1c;
+  --walnut: #1a100b;
+  --linen: #f4ead7;
+  --linen-dark: #e6d6b8;
+  --ink: #2b1d14;
+  --ink-soft: #6a5240;
+  --gilt: #c9a24a;
+  --gilt-light: #ecd28a;
+  --sanguine: #a3402a;
+  --candle: #ffcf7a;
+  --text-on-wall: #f1e4cc;
+  --muted-on-wall: #c8b293;
+  --danger: #b3412c;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* One color per pipeline stage, used behind the scenes and in reply timings. */
+  --listen: #3e8e64;
+  --think: #8a5cc9;
+  --speak: #c7682f;
+  --turns: #3f78c6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--walnut);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text-on-wall);
+  font: 17px/1.55 var(--serif);
+  /* Warm plaster lit from candles below. */
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(255, 190, 100, 0.28), transparent 55%),
+    radial-gradient(ellipse at 50% -10%, rgba(0, 0, 0, 0.55), transparent 60%),
+    linear-gradient(180deg, var(--wall) 0%, var(--wall-light) 45%, var(--walnut) 100%);
+}
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 32px 18px 48px;
+}
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 2.4rem;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.place {
+  margin: 0 0 6px;
+  font-variant: small-caps;
+  letter-spacing: 0.14em;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.table-scene .place {
+  color: var(--muted-on-wall);
+  text-align: center;
+}
+
+.rule {
+  width: 120px;
+  height: 1px;
+  margin: 14px auto 18px;
+  background: linear-gradient(90deg, transparent, var(--gilt), transparent);
+}
+
+.hint,
+.why {
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--gilt-light);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Present for the SDK's audio element and the level meters, but not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- The invitation ------------------------------------------------------------- */
+
+.invitation {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 36px 40px 28px;
+  text-align: center;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.55), transparent 70%),
+    var(--linen);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px var(--linen-dark),
+    0 0 0 7px var(--linen),
+    0 0 0 8px var(--gilt),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.invited {
+  margin: 18px auto 6px;
+  max-width: 420px;
+  font-size: 1.08rem;
+}
+
+.host-note {
+  margin: 0 auto 22px;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.frame {
+  margin: 0;
+}
+
+.frame.oval {
+  width: 170px;
+  height: 214px;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 5px solid var(--gilt);
+  box-shadow:
+    0 0 0 2px var(--gilt-light) inset,
+    0 0 0 1px #8a6a2a,
+    0 10px 24px rgba(60, 30, 10, 0.35);
+  background: #2b1d14;
+}
+
+.frame.oval img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  display: block;
+}
+
+.place-card {
+  display: grid;
+  gap: 6px;
+  max-width: 300px;
+  margin: 0 auto 22px;
+  padding: 12px 16px 14px;
+  background: #fffaf0;
+  border: 1px solid var(--linen-dark);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 var(--linen-dark), 0 6px 14px rgba(60, 30, 10, 0.12);
+  transform: rotate(-1deg);
+}
+
+.place-card span,
+.menu-label {
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.place-card input {
+  font: italic 1.25rem var(--serif);
+  text-align: center;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gilt);
+  padding: 2px 4px 4px;
+}
+
+.place-card input::placeholder {
+  color: #b6a088;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.menu {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 18px;
+}
+
+.menu label {
+  display: grid;
+  gap: 2px;
+  padding: 12px 10px;
+  border: 1px solid var(--linen-dark);
+  border-radius: 4px;
+  cursor: pointer;
+  background: #fffaf0;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.menu label strong {
+  font-size: 1.05rem;
+}
+
+.menu label small {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.menu input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menu label:has(input:checked) {
+  border-color: var(--sanguine);
+  box-shadow: 0 0 0 2px var(--sanguine) inset;
+}
+
+.menu label:has(input:focus-visible) {
+  outline: 3px solid var(--gilt);
+  outline-offset: 2px;
+}
+
+.checkbox {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: baseline;
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+}
+
+.checkbox small {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+button.primary {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: #fff8ea;
+  background: linear-gradient(180deg, #b44a30, var(--sanguine) 60%, #7f2f1f);
+  border: 1px solid #6e2818;
+  border-radius: 999px;
+  padding: 12px 34px;
+  box-shadow: 0 6px 16px rgba(120, 40, 20, 0.35), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+}
+
+button.primary:hover {
+  filter: brightness(1.06);
+}
+
+button.link {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  padding: 8px 4px;
+}
+
+/* Behind the scenes: the four pipeline stages, kept out of the way. */
+.kitchen {
+  margin-top: 26px;
+  text-align: left;
+  border-top: 1px solid var(--linen-dark);
+  padding-top: 12px;
+}
+
+.kitchen summary {
+  cursor: pointer;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.kitchen .hint {
+  margin: 10px 0;
+  text-align: center;
+}
+
+.stages {
+  display: grid;
+  gap: 10px;
+  font-family: var(--sans);
+}
+
+.stage {
+  --stage: var(--sanguine);
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--linen-dark);
+  border-radius: 6px;
+  padding: 8px 12px 12px;
+  display: grid;
+  gap: 10px;
+  background: #fffaf0;
+}
+
+.stage.listen { --stage: var(--listen); }
+.stage.think { --stage: var(--think); }
+.stage.speak { --stage: var(--speak); }
+.stage.turns { --stage: var(--turns); }
+
+.stage legend {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.stage .step {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--stage);
+  color: #fff;
+  font-size: 0.7rem;
+  align-self: center;
+}
+
+.stage .provider {
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.stage .field {
+  font-size: 0.82rem;
+  font-weight: 600;
+  gap: 4px;
+}
+
+.stage .field > span,
+.stage .field > label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stage output {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.stage select,
+.stage input[type="text"] {
+  font: 0.9rem var(--sans);
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--linen-dark);
+  border-radius: 6px;
+  padding: 6px 8px;
+  width: 100%;
+}
+
+.stage input[type="range"] {
+  width: 100%;
+  accent-color: var(--stage);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--linen-dark);
+  border-radius: 6px;
+  padding: 4px 6px;
+  cursor: text;
+}
+
+.tags input[type="text"] {
+  flex: 1 1 120px;
+  border: 0;
+  padding: 2px 4px;
+  width: auto;
+}
+
+.tags input[type="text"]:focus-visible {
+  outline: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px 1px 9px;
+  border-radius: 999px;
+  background: var(--stage);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.tag button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0 6px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--linen-dark);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmented label {
+  text-align: center;
+  padding: 5px 4px;
+  cursor: pointer;
+  font-weight: 600;
+  border-left: 1px solid var(--linen-dark);
+}
+
+.segmented label:first-child {
+  border-left: 0;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label:has(input:checked) {
+  background: var(--stage);
+  color: #fff;
+}
+
+.segmented small {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+/* --- The dinner ----------------------------------------------------------------- */
+
+.seats {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 34px;
+  align-items: end;
+  margin-top: 14px;
+}
+
+.frame.host,
+.frame.guest {
+  position: relative;
+  padding: 12px;
+  background: linear-gradient(145deg, #e3c272, var(--gilt) 40%, #8a6a2a 100%);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px #5e4416,
+    0 18px 40px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 300ms ease;
+}
+
+.frame.host .canvas,
+.frame.guest .canvas {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #1b120c;
+  box-shadow: 0 0 0 2px #5e4416 inset, 0 0 24px rgba(0, 0, 0, 0.6) inset;
+}
+
+.frame.guest .canvas {
+  aspect-ratio: 4 / 4.6;
+}
+
+.frame.host img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  display: block;
+  transition: filter 300ms ease;
+  filter: brightness(0.92) saturate(0.95);
+}
+
+/* While his voice plays, the candlelight on his portrait warms. Nothing moves. */
+/* The talking avatar replaces the still portrait once its video arrives. */
+.avatar-video {
+  position: absolute;
+  inset: 0;
+}
+
+.frame.host.live img {
+  visibility: hidden;
+}
+
+.frame.host.speaking {
+  box-shadow:
+    0 0 0 1px #5e4416,
+    0 0 36px 8px rgba(255, 196, 110, 0.55),
+    0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.frame.host.speaking img {
+  filter: brightness(1.08) saturate(1.05) sepia(0.08);
+}
+
+.frame figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: #3a2810;
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+.hears {
+  font-variant: normal;
+  letter-spacing: 0;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #4b3615;
+}
+
+.hears.muted {
+  color: #7f2f1f;
+}
+
+.tag-ribbon {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 600 0.72rem var(--sans);
+  letter-spacing: 0.04em;
+  color: #fff8ea;
+  background: rgba(40, 24, 14, 0.72);
+  border: 1px solid rgba(236, 210, 138, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+}
+
+.empty-seat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted-on-wall);
+  font-style: italic;
+}
+
+/* The table, with three candles. */
+.table {
+  position: relative;
+  height: 74px;
+  margin: -6px -18px 0;
+  border-radius: 50% 50% 8px 8px / 30% 30% 8px 8px;
+  background:
+    linear-gradient(180deg, #f6eedd 0%, #e9dcc0 60%, #cdb994 100%);
+  box-shadow: 0 -8px 30px rgba(255, 190, 100, 0.25), 0 20px 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  /* The candles stand in the gap between the two frames. */
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 16px;
+  padding-left: calc((100% - 70px) * 1.35 / 2.35 + 18px);
+}
+
+.candle {
+  position: relative;
+  top: -36px;
+  width: 14px;
+  height: 46px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #efe3c6, #fffaf0 45%, #dccaa2);
+}
+
+.candle.tall {
+  top: -52px;
+  height: 62px;
+}
+
+.flame {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  width: 12px;
+  height: 22px;
+  margin-left: -6px;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 75%, #fff6d6 0%, var(--candle) 45%, rgba(255, 140, 40, 0.0) 75%);
+  box-shadow: 0 0 22px 10px rgba(255, 190, 90, 0.35);
+  animation: flicker 2.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+.candle:nth-child(2) .flame { animation-delay: -0.9s; }
+.candle:nth-child(3) .flame { animation-delay: -1.7s; }
+
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(-1deg); opacity: 1; }
+  30% { transform: scale(0.94, 1.04) rotate(1.5deg); opacity: 0.92; }
+  60% { transform: scale(1.03, 0.97) rotate(-2deg); opacity: 0.97; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flame {
+    animation: none;
+  }
+
+  .frame.host,
+  .frame.host img {
+    transition: none;
+  }
+}
+
+.status {
+  text-align: center;
+  font-style: italic;
+  font-size: 1.15rem;
+  min-height: 1.6em;
+  margin: 20px 0 6px;
+  color: var(--text-on-wall);
+}
+
+
+#enable-audio {
+  display: block;
+  margin: 10px auto;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.controls button {
+  font-family: var(--serif);
+  color: var(--text-on-wall);
+  background: rgba(255, 240, 210, 0.08);
+  border: 1px solid rgba(236, 210, 138, 0.45);
+  border-radius: 999px;
+  padding: 8px 18px;
+}
+
+.controls button[aria-pressed="true"] {
+  background: rgba(236, 210, 138, 0.25);
+}
+
+.controls button.leave {
+  border-color: rgba(220, 120, 90, 0.7);
+  color: #f4c3b0;
+}
+
+.time-left {
+  width: 100%;
+  text-align: center;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--muted-on-wall);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Table talk: the transcript, folded away by default. */
+.table-talk {
+  margin: 22px auto 0;
+  max-width: 760px;
+  background: rgba(244, 234, 215, 0.06);
+  border: 1px solid rgba(236, 210, 138, 0.25);
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+
+.table-talk summary {
+  cursor: pointer;
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  color: var(--muted-on-wall);
+}
+
+.table-talk .hint {
+  color: var(--muted-on-wall);
+  margin: 8px 0;
+}
+
+.table-talk ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+}
+
+.table-talk li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(244, 234, 215, 0.07);
+}
+
+.table-talk li strong {
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  font-size: 0.85rem;
+}
+
+.table-talk li.heard strong { color: #a9d8bd; }
+.table-talk li.said strong { color: var(--gilt-light); }
+
+.table-talk em {
+  color: var(--muted-on-wall);
+}
+
+.table-talk li.timing {
+  background: transparent;
+  padding: 0 12px;
+  font: 0.75rem var(--sans);
+  color: var(--muted-on-wall);
+}
+
+.table-talk li.timing strong {
+  font: 0.75rem var(--sans);
+  letter-spacing: 0;
+  color: var(--muted-on-wall);
+}
+
+.timing .bar {
+  display: flex;
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  gap: 2px;
+  max-width: 360px;
+}
+
+.timing .seg {
+  background: var(--stage);
+  min-width: 2px;
+}
+
+.timing .parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timing .part::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  margin-right: 4px;
+  background: var(--stage);
+}
+
+.summary {
+  list-style: none;
+  margin: 12px 0 4px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font: 0.75rem var(--sans);
+}
+
+.summary li {
+  --stage: var(--gilt);
+  border: 1px solid var(--stage);
+  border-radius: 999px;
+  padding: 1px 9px;
+  color: var(--muted-on-wall);
+}
+
+.summary li strong {
+  color: var(--stage);
+}
+
+.summary .listen,
+.part.deepgram,
+.seg.deepgram { --stage: var(--listen); }
+.summary .think,
+.part.openai,
+.seg.openai { --stage: var(--think); }
+.summary .speak,
+.part.elevenlabs,
+.seg.elevenlabs { --stage: var(--speak); }
+.summary .turns,
+.part.turntaking,
+.seg.turntaking { --stage: var(--turns); }
+.part.other,
+.seg.other { --stage: var(--muted-on-wall); }
+
+.error {
+  max-width: 560px;
+  margin: 18px auto 0;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  color: #fde6dd;
+  background: rgba(120, 30, 15, 0.55);
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.error ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.credit {
+  font: 0.72rem var(--sans);
+  color: var(--muted-on-wall);
+  text-align: center;
+  margin: 14px 0 0;
+}
+
+.credit a {
+  color: inherit;
+}
+
+footer {
+  margin-top: 34px;
+  text-align: center;
+  font: 0.78rem var(--sans);
+  color: var(--muted-on-wall);
+}
+
+footer p {
+  margin: 4px 0;
+}
+
+.privacy summary {
+  cursor: pointer;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.privacy p {
+  max-width: 560px;
+  margin: 6px auto 0;
+}
+
+@media (max-width: 720px) {
+  .seats {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .frame.guest {
+    max-width: 260px;
+    justify-self: center;
+  }
+
+  .table {
+    justify-content: center;
+    padding-left: 0;
+    gap: 34px;
+  }
+
+  .invitation {
+    padding: 28px 20px 22px;
+  }
+
+  .menu {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ===================================================================================
+   Santa theme: a snowy night at the North Pole, and a video call.
+   =================================================================================== */
+
+:root {
+  --night: #0b1a33;
+  --night-2: #14305a;
+  --santa-red: #d42a2a;
+  --santa-red-dark: #9c1414;
+  --pine: #1f7a4a;
+  --pine-dark: #135634;
+  --snow: #ffffff;
+  --cocoa: #3b2416;
+  --gold: #ffd166;
+  --card: #fffdf8;
+  --card-ink: #22324a;
+  --card-ink-soft: #5b6b84;
+  --text-on-wall: #eef4ff;
+  --muted-on-wall: #b8c7e0;
+  --serif: "Fredoka", "Baloo 2", "Nunito", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+}
+
+html {
+  background: var(--night);
+}
+
+body {
+  font: 17px/1.5 var(--serif);
+  color: var(--text-on-wall);
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(255, 255, 255, 0.22), transparent 55%),
+    radial-gradient(circle at 15% 10%, rgba(255, 209, 102, 0.12), transparent 30%),
+    linear-gradient(180deg, var(--night) 0%, var(--night-2) 70%, #2a4f86 100%);
+  overflow-x: hidden;
+}
+
+/* Falling snow: two layers of dots drifting down. */
+.snow,
+.snow::after {
+  position: fixed;
+  inset: -100px 0 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 80px 120px, #fff 50%, transparent 51%),
+    radial-gradient(3px 3px at 150px 60px, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+    radial-gradient(2px 2px at 220px 170px, #fff 50%, transparent 51%),
+    radial-gradient(4px 4px at 300px 90px, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
+    radial-gradient(2px 2px at 360px 200px, #fff 50%, transparent 51%);
+  background-size: 400px 240px;
+  animation: snowfall 14s linear infinite;
+  opacity: 0.75;
+}
+
+.snow::after {
+  content: "";
+  background-size: 260px 200px;
+  animation-duration: 9s;
+  opacity: 0.5;
+}
+
+@keyframes snowfall {
+  from { transform: translateY(0); }
+  to { transform: translateY(240px); }
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+}
+
+h1 {
+  font-weight: 700;
+  font-size: 2.3rem;
+  color: var(--santa-red);
+}
+
+.place {
+  font-variant: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pine);
+}
+
+.table-scene .place {
+  color: var(--muted-on-wall);
+}
+
+.live-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #ff4d4d;
+  box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.6);
+  animation: pulse 1.6s ease-out infinite;
+}
+
+@keyframes pulse {
+  to { box-shadow: 0 0 0 10px rgba(255, 77, 77, 0); }
+}
+
+/* The call card: white, with a candy-cane border. */
+.invitation {
+  color: var(--card-ink);
+  background: var(--card);
+  border-radius: 28px;
+  border: 10px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    repeating-linear-gradient(45deg, var(--santa-red) 0 14px, var(--snow) 14px 28px) border-box;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.invited {
+  font-size: 1.1rem;
+}
+
+.host-note {
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--card-ink-soft);
+}
+
+.frame.oval {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  margin-top: 18px;
+  border: 6px solid var(--santa-red);
+  box-shadow: 0 0 0 6px var(--snow), 0 0 0 9px var(--pine), 0 12px 28px rgba(0, 0, 0, 0.3);
+  overflow: visible;
+  background: var(--santa-red);
+}
+
+.frame.oval img {
+  border-radius: 50%;
+  object-position: 50% 35%;
+}
+
+.online {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #3ad06b;
+  border: 4px solid var(--card);
+}
+
+.place-card {
+  transform: none;
+  background: #f3f7ff;
+  border: 2px solid #d8e2f3;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.place-card span,
+.menu-label {
+  font-variant: normal;
+  letter-spacing: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--card-ink);
+}
+
+.place-card input {
+  font: 600 1.2rem var(--serif);
+  font-style: normal;
+  color: var(--card-ink);
+  border-bottom: 2px solid #c9d6ec;
+}
+
+.place-card input::placeholder {
+  color: #9aabc6;
+  font-weight: 400;
+}
+
+.checkbox,
+.checkbox small {
+  color: var(--card-ink-soft);
+}
+
+button.primary {
+  font-family: var(--serif);
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, #3fcf72, #22a653);
+  border: 0;
+  box-shadow: 0 8px 20px rgba(34, 166, 83, 0.4);
+}
+
+.call-button {
+  margin-top: 6px;
+  padding: 16px 44px;
+  font-size: 1.3rem;
+  animation: ring 2.4s ease-in-out infinite;
+}
+
+.call-button .phone {
+  display: inline-block;
+  margin-right: 6px;
+}
+
+@keyframes ring {
+  0%, 82%, 100% { transform: rotate(0); }
+  85% { transform: rotate(-4deg); }
+  88% { transform: rotate(4deg); }
+  91% { transform: rotate(-3deg); }
+  94% { transform: rotate(3deg); }
+}
+
+.tip {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: var(--card-ink-soft);
+}
+
+.kitchen,
+.kitchen summary,
+.kitchen .hint {
+  color: var(--card-ink-soft);
+}
+
+/* The call: Santa's tile large, yours beside it. */
+.seats {
+  grid-template-columns: 1.6fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.frame.host,
+.frame.guest {
+  padding: 0;
+  background: none;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+.frame.host {
+  border: 6px solid var(--santa-red);
+}
+
+.frame.guest {
+  border: 6px solid var(--pine);
+}
+
+.frame.host .canvas,
+.frame.guest .canvas {
+  border-radius: 18px;
+  background: #0f2240;
+  box-shadow: none;
+}
+
+.frame.host .canvas {
+  aspect-ratio: 1 / 1;
+}
+
+.frame.guest .canvas {
+  aspect-ratio: 3 / 4;
+}
+
+.frame.host img {
+  filter: none;
+  object-position: 50% 30%;
+}
+
+.frame.host.speaking {
+  box-shadow: 0 0 0 4px var(--gold), 0 0 40px 10px rgba(255, 209, 102, 0.45);
+}
+
+.frame.host.speaking img {
+  filter: brightness(1.05);
+}
+
+.frame figcaption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 20, 40, 0.65);
+  color: #fff;
+  font-variant: normal;
+  letter-spacing: 0;
+}
+
+.hears {
+  color: #cfe0ff;
+}
+
+.hears.muted {
+  color: #ff9a9a;
+}
+
+.tag-ribbon {
+  top: 12px;
+  right: 12px;
+  color: #fff;
+  background: rgba(212, 42, 42, 0.85);
+  border: 0;
+  font-family: var(--serif);
+}
+
+.empty-seat {
+  color: var(--muted-on-wall);
+  font-style: normal;
+}
+
+.status {
+  margin: 20px auto 10px;
+  padding: 10px 20px;
+  max-width: max-content;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-weight: 600;
+  font-style: normal;
+}
+
+.controls button {
+  border-radius: 999px;
+  font-family: var(--serif);
+}
+
+.controls button.leave {
+  color: #fff;
+  background: var(--santa-red);
+  border-color: var(--santa-red-dark);
+}
+
+.table-talk {
+  background: rgba(10, 20, 40, 0.55);
+  border-radius: 18px;
+}
+
+.table-talk li.said strong {
+  color: var(--gold);
+}
+
+.credit,
+footer,
+footer p {
+  color: var(--muted-on-wall);
+}
+
+@media (max-width: 720px) {
+  .seats {
+    grid-template-columns: 1fr;
+  }
+
+  .frame.guest {
+    max-width: 200px;
+    justify-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow,
+  .snow::after,
+  .call-button,
+  .live-dot {
+    animation: none;
+  }
+}
+
+/* The line for Santa. */
+.santa-status {
+  margin: 0 0 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--pine);
+}
+
+.santa-status.busy {
+  color: var(--santa-red);
+}
+
+.lobby {
+  margin: 4px auto 0;
+  padding: 18px 20px 14px;
+  max-width: 380px;
+  border-radius: 20px;
+  background: #f3f7ff;
+  border: 2px dashed #c9d6ec;
+}
+
+.lobby-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--santa-red);
+}
+
+.lobby-status {
+  margin: 6px 0 4px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--card-ink);
+}
+
+.lobby-status.your-turn {
+  color: var(--pine);
+}
+
+.lobby-hint {
+  margin: 4px 0 6px;
+  font-size: 0.85rem;
+  color: var(--card-ink-soft);
+}
+
+.sleigh {
+  font-size: 1.6rem;
+  letter-spacing: 0.2em;
+  animation: dash 3s ease-in-out infinite;
+}
+
+@keyframes dash {
+  0%, 100% { transform: translateX(-30px); }
+  50% { transform: translateX(30px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sleigh {
+    animation: none;
+  }
+}
+
+/* Background pickers: a row of small picture buttons. */
+.bg-field {
+  margin: 4px auto 18px;
+  text-align: center;
+}
+
+.bg-field.in-call {
+  margin-top: 14px;
+}
+
+.bg-field.in-call .menu-label {
+  color: var(--muted-on-wall);
+}
+
+.bg-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.bg-picker button {
+  display: grid;
+  gap: 4px;
+  width: 96px;
+  padding: 4px 4px 6px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: #f3f7ff;
+  color: var(--card-ink);
+  font: 600 0.75rem var(--serif);
+  cursor: pointer;
+}
+
+.bg-picker button[aria-checked="true"] {
+  border-color: var(--santa-red);
+  background: #fff;
+}
+
+.bg-picker .thumb {
+  height: 52px;
+  border-radius: 9px;
+  background: #dfe7f5 center / cover no-repeat;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+}
+
+.lobby-preview {
+  width: 220px;
+  aspect-ratio: 4 / 3;
+  margin: 10px auto 6px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 4px solid var(--pine);
+  background: #0f2240;
+}
+
+/* The child's video is 16:9, like the backgrounds. */
+.frame.guest .canvas {
+  aspect-ratio: 16 / 9;
+}
+
+.lobby-preview {
+  width: 260px;
+  aspect-ratio: 16 / 9;
+}
+
+/* Santa and the child get the same size of window. Both are 4:3: Santa's square
+   video loses a little top and bottom, the child's 16:9 video a little at the sides. */
+.seats {
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+
+.frame.host .canvas,
+.frame.guest .canvas {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 720px) {
+  .seats {
+    grid-template-columns: 1fr;
+  }
+
+  .frame.guest {
+    max-width: none;
+    justify-self: stretch;
+  }
+}
+
+/* Phones: fit all four backgrounds in one row. */
+@media (max-width: 480px) {
+  .bg-picker {
+    gap: 6px;
+  }
+
+  .bg-picker button {
+    width: 72px;
+    font-size: 0.68rem;
+  }
+
+  .bg-picker .thumb {
+    height: 40px;
+  }
+}

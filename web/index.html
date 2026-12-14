@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Call Santa</title>
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Vonage Video Web SDK, pinned to the version this sample was built against. -->
+    <script src="https://unpkg.com/@vonage/client-sdk-video@2.36.1/dist/js/opentok.min.js"></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <!-- Falling snow, purely decorative. -->
+      <div class="snow" aria-hidden="true"></div>
+
+      <!-- The call screen: Santa is ready to talk. -->
+      <section id="setup" class="invitation">
+        <p class="place">Live from the North Pole</p>
+        <h1>Video call with Santa</h1>
+
+        <figure class="frame oval">
+          <img id="setup-portrait" alt="Santa Claus" />
+          <span class="online" aria-hidden="true"></span>
+        </figure>
+        <p class="invited">Santa has a few minutes between elf meetings. Say hello, and tell him what you're wishing for!</p>
+        <!-- From GET /api/persona. -->
+        <p id="invitation-line" class="host-note"></p>
+
+        <label class="place-card">
+          <span>What's your name?</span>
+          <input id="guest-name" type="text" maxlength="30" autocomplete="given-name"
+            placeholder="Your first name (optional)" spellcheck="false" />
+        </label>
+
+        <div class="field" hidden>
+          <span id="language-label" class="menu-label">Language</span>
+          <div class="menu" role="radiogroup" aria-labelledby="language-label" id="opt-language"></div>
+        </div>
+
+        <label class="checkbox">
+          <input type="checkbox" id="use-camera" />
+          Turn on my camera <small>(Santa can't see you, but you'll see yourself)</small>
+        </label>
+
+        <!-- Background pickers are filled in by app.js, and only shown when the camera is on
+             and the browser supports background replacement. -->
+        <div id="bg-setup" class="bg-field" hidden>
+          <span id="bg-setup-label" class="menu-label">Pick your background</span>
+          <div class="bg-picker" role="radiogroup" aria-labelledby="bg-setup-label"></div>
+        </div>
+
+        <p id="santa-status" class="santa-status" aria-live="polite"></p>
+        <button id="start" class="primary call-button" type="button">
+          <span class="phone" aria-hidden="true">📞</span> Call Santa
+        </button>
+
+        <!-- The line for Santa, shown while he's on another call. -->
+        <div id="lobby" class="lobby" hidden>
+          <p class="lobby-title">Santa is on another call</p>
+          <p id="lobby-status" class="lobby-status" role="status" aria-live="polite">Joining the line…</p>
+          <div class="sleigh" aria-hidden="true"><span>🦌</span><span>🦌</span><span>🛷</span></div>
+          <!-- While you wait: you, in your chosen background. -->
+          <div id="lobby-preview" class="lobby-preview" hidden></div>
+          <p class="lobby-hint">Keep this page open. Santa will ring you as soon as he's free!</p>
+          <button id="leave-lobby" class="link" type="button">Leave the line</button>
+        </div>
+        <p class="tip">Use headphones if you can, so Santa doesn't hear himself.</p>
+
+        <p id="echo-note" class="hint" hidden>
+          Echo mode (<code>AGENT_MODE=echo</code>): the agent beeps, then repeats your
+          microphone. No AI providers, so Santa isn't here.
+        </p>
+
+        <details class="kitchen" id="stages-details">
+          <summary>Behind the scenes</summary>
+          <p class="hint">How he listens, thinks, speaks, and takes turns. These apply to the next call only.</p>
+          <div id="stages" class="stages">
+            <fieldset class="stage listen">
+              <legend><span class="step">1</span>Listen<span class="provider">Moonshine</span></legend>
+              <p class="why">Open-source speech-to-text, running on the server's CPU.</p>
+              <div class="field" hidden>
+                <label for="keyterm-input" title="Names Deepgram might mishear, like Rudolph or Blitzen">Words to listen for</label>
+                <div class="tags" id="keyterm-tags">
+                  <input id="keyterm-input" type="text" autocomplete="off"
+                    placeholder="Type a word, then Enter" />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="stage think">
+              <legend><span class="step">2</span>Think<span class="provider">Llama 3.2 3B</span></legend>
+              <label class="field">
+                <span>Model</span>
+                <select id="opt-model"></select>
+              </label>
+              <p class="why">His rules live on the server, in <code>app/persona.py</code>.</p>
+            </fieldset>
+
+            <fieldset class="stage speak">
+              <legend><span class="step">3</span>Speak<span class="provider">Kokoro</span></legend>
+              <label class="field">
+                <span>Voice</span>
+                <select id="opt-voice"></select>
+              </label>
+              <label class="field">
+                <span>Speed <output id="speed-value">0.9×</output></span>
+                <input id="opt-speed" type="range" min="0.7" max="1.2" step="0.05" value="0.9" />
+              </label>
+            </fieldset>
+
+            <fieldset class="stage turns">
+              <legend><span class="step">4</span>Take turns<span class="provider">Pipecat</span></legend>
+              <div class="field">
+                <span id="pause-label" title="Longer pauses cut you off less often, and reply more slowly">Pause before replying</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="pause-label" id="opt-pause"></div>
+              </div>
+              <label class="field">
+                <span>Words needed to interrupt <output id="words-value">3</output></span>
+                <input id="opt-words" type="range" min="1" max="5" step="1" value="3" />
+              </label>
+            </fieldset>
+          </div>
+          <button id="reset-options" class="link" type="button">Reset</button>
+        </details>
+      </section>
+
+      <!-- The video call: Santa's tile and yours. -->
+      <section id="call" class="table-scene" hidden>
+        <p class="place"><span class="live-dot" aria-hidden="true"></span> Live from the North Pole</p>
+
+        <div class="seats">
+          <figure class="frame host" id="agent-tile">
+            <!-- Santa: a still picture, or a talking face when the server runs Simli. -->
+            <div class="canvas">
+              <img id="call-portrait" alt="Vintage illustration of Santa Claus" />
+              <div id="agent-video" class="avatar-video"></div>
+            </div>
+            <span id="agent-tag" class="tag-ribbon"></span>
+            <!-- The SDK plays his audio from an element it creates in here. -->
+            <div id="agent-media" class="visually-hidden"></div>
+            <figcaption>
+              <span id="agent-name">Santa</span>
+              <span id="agent-hearing" class="hears" hidden>listening to you</span>
+            </figcaption>
+            <meter id="agent-level" class="visually-hidden" min="0" max="1" value="0" aria-label="Santa's audio level"></meter>
+          </figure>
+
+          <figure class="frame guest" id="you-tile">
+            <div class="canvas">
+              <div id="publisher" class="video"></div>
+              <div id="you-placeholder" class="empty-seat" hidden>Camera off</div>
+            </div>
+            <figcaption>
+              <span id="guest-label">You</span>
+              <span id="muted-badge" class="hears muted" hidden>muted</span>
+            </figcaption>
+            <meter id="you-level" class="visually-hidden" min="0" max="1" value="0" aria-label="Your microphone level"></meter>
+          </figure>
+        </div>
+
+        <p id="status" class="status" role="status" aria-live="polite">Your seat is ready.</p>
+
+        <button id="enable-audio" class="primary" type="button" hidden>
+          Click to hear Santa
+        </button>
+
+        <div class="controls">
+          <button id="mute" type="button">Mute</button>
+          <button id="camera" type="button" hidden>Camera off</button>
+          <button id="leave" class="leave" type="button">📞 Hang up</button>
+          <span id="time-left" class="time-left" aria-live="off"></span>
+        </div>
+
+        <div id="bg-call" class="bg-field in-call" hidden>
+          <span id="bg-call-label" class="menu-label">Your background</span>
+          <div class="bg-picker" role="radiogroup" aria-labelledby="bg-call-label"></div>
+        </div>
+
+        <details id="transcript" class="table-talk">
+          <summary>Transcript</summary>
+          <p class="hint">
+            What Santa heard you say, what he said, and how long each reply took.
+            Nothing is stored.
+          </p>
+          <ol id="transcript-lines" aria-live="polite"></ol>
+          <ul id="call-summary" class="summary" aria-label="Tonight's settings"></ul>
+        </details>
+
+      </section>
+
+      <div id="error" class="error" role="alert" hidden></div>
+
+      <footer>
+        <p id="setup-credit" class="credit"></p>
+        <p>
+          Built with the Vonage Video API and Pipecat, with open-source Moonshine, Llama 3.2,
+          and Kokoro models and a Simli talking face, hosted on Vonage Cloud Runtime. Nothing is recorded.
+        </p>
+        <details class="privacy">
+          <summary>Where your audio goes</summary>
+          <p>
+            Your microphone audio travels through Vonage Video to the agent's server, where
+            open-source models transcribe it, write Santa's reply, and speak it. Santa's
+            voice (not yours) goes to Simli, which turns it into his talking face. Nothing
+            is stored after the call.
+          </p>
+        </details>
+      </footer>
+    </main>
+  </body>
+</html>

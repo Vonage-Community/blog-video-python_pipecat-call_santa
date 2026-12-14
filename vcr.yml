@@ -1,0 +1,68 @@
+project:
+  name: call-santa
+instance:
+  name: dev
+  # python3 is Python 3.10, too old for the Video Connector (3.11+). python3ai is 3.13.
+  runtime: python3ai
+  region: aws.use1
+  application-id: af6dca75-3a1a-4371-95b1-11d15bde1a33
+  entrypoint: [python3, run.py]
+  # Exactly one replica, always on. With the default (min-scale 0) VCR shuts the app
+  # down when idle, and a cold start of this 2.5 GB image takes long enough that the
+  # page times out. It also starts 2 replicas, but calls live in one process's memory
+  # and the CPU budget assumes one copy.
+  scaling:
+    min-scale: 1
+    max-scale: 1
+  build-script: ./build.sh
+  environment:
+    - name: PYTHONPATH
+      value: /home/app/code/pydeps
+    # VCR injects VCR_API_APPLICATION_ID and VCR_PRIVATE_KEY; app/config.py uses them.
+    # Secrets (shared across the VCR account, so prefixed SANTA_):
+    #   vcr secret create -n SANTA_DEEPGRAM_API_KEY -f <file>
+    #   vcr secret create -n SANTA_OPENAI_API_KEY -f <file>
+    - name: MOONSHINE_VOICE_CACHE
+      value: /home/app/code/models/moonshine
+    # Everything runs on this instance's CPU, for free: Moonshine (speech-to-text),
+    # Llama 3.2 3B on llama.cpp (LLM, started by run.py), and Kokoro (voice).
+    - name: STT_PROVIDER
+      value: moonshine
+    - name: TTS_PROVIDER
+      value: kokoro
+    - name: KOKORO_VOICE
+      value: am_santa
+    # CPU budget (measured on VCR): llama.cpp 6 threads, Kokoro 8 (fastest of 2/4/8/default), the rest for Moonshine, turn-taking,
+    # and Simli's video encoding.
+    - name: LLM_THREADS
+      value: "6"
+    - name: KOKORO_THREADS
+      value: "8"
+    # base is faster than small-streaming, and a little less accurate.
+    - name: MOONSHINE_MODEL
+      value: base
+    - name: OPENAI_BASE_URL
+      value: http://127.0.0.1:8081/v1
+    - name: OPENAI_API_KEY
+      value: local
+    - name: OPENAI_MODEL
+      value: llama-3.2-3b
+    # To switch back to hosted services, set STT_PROVIDER/TTS_PROVIDER to deepgram and
+    # map DEEPGRAM_API_KEY (and OPENAI_API_KEY) to the SANTA_ secrets.
+    # Talking face: Simli's preset "Big Foot" face, as a test. Simli bills per minute.
+    # Remove both to go back to the still portrait.
+    - name: SIMLI_API_KEY
+      secret: SANTA_SIMLI_API_KEY
+    - name: SIMLI_FACE_ID
+      value: fb78d7f5-37ad-4b04-9789-8712dcaa791d
+    # Public URL with no logins: keep the limits tight.
+    # One call at a time: every model shares this instance's CPUs, and a second call
+    # slows both down.
+    - name: MAX_ACTIVE_SESSIONS
+      value: "1"
+    - name: MAX_SESSION_SECONDS
+      value: "300"
+    - name: IDLE_TIMEOUT_SECONDS
+      value: "90"
+    - name: SESSION_CREATES_PER_MINUTE
+      value: "4"

@@ -1,0 +1,13 @@
+.venv
+.git
+.pytest_cache
+.ruff_cache
+.mypy_cache
+secrets
+tests
+docs
+.env
+models
+bin
+pydeps
+.diag-key
