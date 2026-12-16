@@ -49,12 +49,12 @@ instance:
       value: llama-3.2-3b
     # To switch back to hosted services, set STT_PROVIDER/TTS_PROVIDER to deepgram and
     # map DEEPGRAM_API_KEY (and OPENAI_API_KEY) to the SANTA_ secrets.
-    # Talking face: Simli's preset "Big Foot" face, as a test. Simli bills per minute.
-    # Remove both to go back to the still portrait.
+    # Talking face: the Trinity-2 Santa face made from web/images/santa-workshop.jpg.
+    # Simli bills per minute. Remove both to go back to the still portrait.
     - name: SIMLI_API_KEY
       secret: SANTA_SIMLI_API_KEY
     - name: SIMLI_FACE_ID
-      value: fb78d7f5-37ad-4b04-9789-8712dcaa791d
+      value: f0509ad1-5b3c-484f-b179-a6cda068fd1e
     # Public URL with no logins: keep the limits tight.
     # One call at a time: every model shares this instance's CPUs, and a second call
     # slows both down.

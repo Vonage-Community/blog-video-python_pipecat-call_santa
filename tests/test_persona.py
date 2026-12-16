@@ -81,4 +81,4 @@ def test_public_view_has_the_invitation_and_an_existing_portrait():
     assert set(view["languages"]) == {"en"}  # type: ignore[arg-type]
     portrait = view["portrait"]
     assert (WEB_DIR / portrait["path"]).is_file()  # type: ignore[index]
-    assert "Library of Congress" in portrait["credit"]  # type: ignore[index]
+    assert "ChatGPT" in portrait["credit"]  # type: ignore[index]

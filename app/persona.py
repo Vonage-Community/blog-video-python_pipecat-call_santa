@@ -113,11 +113,8 @@ class Portrait:
 
 
 PORTRAIT = Portrait(
-    path="images/santa-face.jpg",
-    credit=(
-        "Santa Claus with a basket of toys, about 1880 to 1900, Library of Congress "
-        "(no known restrictions)."
-    ),
+    path="images/santa-workshop.jpg",
+    credit="Santa in his workshop, an illustration made with ChatGPT for this demo.",
 )
 
 
