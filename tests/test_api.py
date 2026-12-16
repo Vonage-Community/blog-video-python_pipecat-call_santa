@@ -40,6 +40,13 @@ def test_health(client):
     assert response.headers["cache-control"] == "no-store"
 
 
+def test_the_web_page_is_revalidated_so_deploys_show_at_once(client):
+    for path in ("/", "/styles.css", "/app.js"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-cache"
+
+
 def test_persona_is_public_and_matches_what_the_agent_uses(client):
     from app import persona
 

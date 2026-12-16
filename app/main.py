@@ -135,6 +135,10 @@ def create_app(
         response.headers["Referrer-Policy"] = "no-referrer"
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"  # responses carry tokens
+        else:
+            # The page, script, and styles: check with the server on every load (a quick
+            # 304 when nothing changed), so a deploy reaches browsers straight away.
+            response.headers["Cache-Control"] = "no-cache"
         return response
 
     def manager_of(request: Request) -> SessionManager:
