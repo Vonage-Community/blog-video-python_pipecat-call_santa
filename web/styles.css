@@ -1497,3 +1497,33 @@ footer p {
     display: block;
   }
 }
+
+/* Vonage branding: the white horizontal logo above every screen. Brand rules: white
+   only, at least 100 px wide, and clear space of half its height on every side. */
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 22px;
+  padding-top: 4px;
+}
+
+.brand a {
+  display: block;
+  line-height: 0;
+}
+
+.brand img {
+  width: 140px;
+  height: auto;
+}
+
+footer a {
+  color: inherit;
+}
+
+@media (max-width: 480px) {
+  .brand img {
+    width: 120px;
+  }
+}

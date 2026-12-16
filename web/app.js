@@ -982,7 +982,7 @@ function renderTicket(status) {
   if (status.state === 'waiting') {
     const place = status.position === 1 ? "You're next" : `You're number ${status.position} in line`;
     ui.lobbyStatus.textContent = `${place}, ${minutesText(status.waitSeconds)}.`;
-    document.title = `#${status.position} in line · Call Santa`;
+    document.title = `#${status.position} in line · Call Santa · Vonage`;
   } else if (status.state === 'your_turn') {
     ui.lobbyStatus.textContent = "It's your turn! Ringing Santa…";
   }
@@ -1092,7 +1092,7 @@ async function start() {
   } catch (error) {
     stopPreview();
     showLobby(false);
-    document.title = 'Call Santa';
+    document.title = 'Call Santa · Vonage';
     ui.start.disabled = false;
     if (!error.left) showError(error.message, error.problems || []);
     refreshSantaStatus();
@@ -1100,7 +1100,7 @@ async function start() {
   }
   stopPreview(); // free the camera for the call's own stream
   showLobby(false);
-  document.title = 'Call Santa';
+  document.title = 'Call Santa · Vonage';
   call = {
     useCamera: ui.useCamera.checked,
     muted: false,
