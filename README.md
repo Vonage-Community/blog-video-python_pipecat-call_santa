@@ -1,9 +1,12 @@
-# Call Santa: a free AI video call with Santa, on Vonage Video and Vonage Cloud Runtime
+# Call Santa: a demo AI Santa on a Vonage Video call, on Vonage Cloud Runtime
 
-A child opens a web page, presses **Call Santa**, and talks to an AI Santa over a Vonage
-Video call. Everything that listens, thinks, and speaks runs on the Vonage Cloud Runtime
+A developer demo: open a web page, press **Call Santa**, and talk to an AI Santa over a
+Vonage Video call. Everything that listens, thinks, and speaks runs on the Vonage Cloud Runtime
 (VCR) instance itself, using open-source models, so a call costs nothing beyond Vonage
 Video. Only the optional talking face (Simli) is a paid outside service.
+
+> This is a sample for developers, not a product or a service for children. An app aimed at
+> kids would need more than this one has, such as parental consent and a legal review.
 
 Live demo (DevRel account): https://neru-b6ae7ba7-call-santa-dev.use1.runtime.vonage.cloud
 Add `?debug` to the URL to see the developer panels (pipeline settings and transcript).
@@ -23,7 +26,7 @@ Browser (Vonage Video Web SDK) ⇄ Vonage Video routed session ⇄ Pipecat agent
 
 | Piece | Where | Notes |
 |---|---|---|
-| Santa's persona, greeting, goodbyes | `app/persona.py` | Kid-friendly rules; varied openers; no personal details |
+| Santa's persona, greeting, goodbyes | `app/persona.py` | Family-friendly rules; varied openers; no personal details |
 | Pipeline | `app/modular_agent.py` | Providers chosen by `STT_PROVIDER`, `TTS_PROVIDER`, `OPENAI_BASE_URL` |
 | The line for Santa (lobby) | `app/lobby.py` | One call at a time; up to 40 waiting; 2 places per caller |
 | Session API | `app/main.py`, `app/session_manager.py` | Tokens, limits, goodbye, time-up warning |
@@ -37,7 +40,7 @@ Browser (Vonage Video Web SDK) ⇄ Vonage Video routed session ⇄ Pipecat agent
   click hangs up at once.
 - **Time limit:** 20 seconds before `MAX_SESSION_SECONDS`, he says he has to get the
   sleigh ready, and the call ends when he's done.
-- **Quiet child:** after `IDLE_TIMEOUT_SECONDS` of silence he says goodbye.
+- **Quiet caller:** after `IDLE_TIMEOUT_SECONDS` of silence he says goodbye.
 
 ### The line
 
@@ -50,8 +53,8 @@ replica (`scaling` in `vcr.yml`).
 
 ### Backgrounds
 
-With the camera on, the child can pick a background (`web/images/bg-*.jpg`). The Vonage
-Video SDK replaces it in the child's own browser; the server never receives their video.
+With the camera on, the caller can pick a background (`web/images/bg-*.jpg`). The Vonage
+Video SDK replaces it in the caller's own browser; the server never receives their video.
 
 ## Deploy
 
@@ -106,7 +109,7 @@ follows his rules. Test those in a real call.
 
 ## Data
 
-What the child says is transcribed, answered, and spoken on the VCR instance; nothing is
-stored after the call. With Simli on, Santa's generated voice (not the child's) goes to
-Simli to make the talking face. The child's camera never leaves their browser for the
+What the caller says is transcribed, answered, and spoken on the VCR instance; nothing is
+stored after the call. With Simli on, Santa's generated voice (not the caller's) goes to
+Simli to make the talking face. The caller's camera never leaves their browser for the
 server.
